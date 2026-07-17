@@ -1,0 +1,403 @@
+<title>네이버부동산 매물 실주소 파악 — 합법성 판단 메모</title>
+<style>
+  :root {
+    --paper: #EEF0F3;
+    --surface: #FFFFFF;
+    --surface-2: #F5F6F8;
+    --ink: #171E29;
+    --muted: #5A6473;
+    --faint: #8B95A3;
+    --line: #DDE1E7;
+    --line-strong: #C6CCD5;
+    --accent: #1F456E;
+    --accent-soft: #E4EBF3;
+    --safe: #2E7D5B;
+    --safe-bg: #E7F2EC;
+    --caution: #A9711A;
+    --caution-bg: #F7EEDD;
+    --danger: #AE3838;
+    --danger-bg: #F7E6E6;
+    --shadow: 0 1px 2px rgba(23,30,41,.04), 0 8px 24px rgba(23,30,41,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #10141A;
+      --surface: #191F28;
+      --surface-2: #1F2732;
+      --ink: #E7EAEF;
+      --muted: #9AA4B2;
+      --faint: #6E7889;
+      --line: #2A323E;
+      --line-strong: #3A434F;
+      --accent: #6FA3D6;
+      --accent-soft: #1B2A3A;
+      --safe: #5FBB8D;
+      --safe-bg: #16281F;
+      --caution: #E0A54A;
+      --caution-bg: #2C2416;
+      --danger: #E48080;
+      --danger-bg: #2C1919;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"] {
+    --paper: #EEF0F3; --surface: #FFFFFF; --surface-2: #F5F6F8;
+    --ink: #171E29; --muted: #5A6473; --faint: #8B95A3;
+    --line: #DDE1E7; --line-strong: #C6CCD5;
+    --accent: #1F456E; --accent-soft: #E4EBF3;
+    --safe: #2E7D5B; --safe-bg: #E7F2EC;
+    --caution: #A9711A; --caution-bg: #F7EEDD;
+    --danger: #AE3838; --danger-bg: #F7E6E6;
+    --shadow: 0 1px 2px rgba(23,30,41,.04), 0 8px 24px rgba(23,30,41,.06);
+  }
+  :root[data-theme="dark"] {
+    --paper: #10141A; --surface: #191F28; --surface-2: #1F2732;
+    --ink: #E7EAEF; --muted: #9AA4B2; --faint: #6E7889;
+    --line: #2A323E; --line-strong: #3A434F;
+    --accent: #6FA3D6; --accent-soft: #1B2A3A;
+    --safe: #5FBB8D; --safe-bg: #16281F;
+    --caution: #E0A54A; --caution-bg: #2C2416;
+    --danger: #E48080; --danger-bg: #2C1919;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", "Malgun Gothic", sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: clamp(28px, 5vw, 64px) clamp(18px, 4vw, 40px) 80px;
+  }
+
+  /* ---- Masthead ---- */
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 22px; margin-bottom: 34px; }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700; margin: 0 0 12px;
+  }
+  h1 {
+    font-size: clamp(24px, 4.4vw, 34px); line-height: 1.2; margin: 0;
+    letter-spacing: -.02em; text-wrap: balance; font-weight: 800;
+  }
+  .sub { color: var(--muted); font-size: 15px; margin: 12px 0 0; max-width: 60ch; }
+
+  /* ---- Verdict ---- */
+  .verdict {
+    background: var(--surface); border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px; padding: 22px 24px; margin: 0 0 40px;
+    box-shadow: var(--shadow);
+  }
+  .verdict .k {
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--faint); font-weight: 700; margin: 0 0 8px;
+  }
+  .verdict p { margin: 0; font-size: 17px; line-height: 1.6; font-weight: 500; }
+  .verdict strong { color: var(--accent); font-weight: 800; }
+
+  /* ---- Sections ---- */
+  section { margin: 0 0 42px; }
+  .sec-head { display: flex; align-items: baseline; gap: 12px; margin: 0 0 18px; }
+  .sec-num {
+    font-size: 13px; font-weight: 800; color: var(--accent);
+    font-variant-numeric: tabular-nums; letter-spacing: .02em;
+    border: 1.5px solid var(--accent); border-radius: 6px;
+    padding: 1px 8px; flex: none; line-height: 1.5;
+  }
+  h2 { font-size: 20px; margin: 0; letter-spacing: -.01em; font-weight: 800; line-height: 1.35; }
+
+  /* ---- Half cards ---- */
+  .half { border-radius: 10px; padding: 18px 20px; margin: 0 0 16px; border: 1px solid var(--line); }
+  .half.ok { background: var(--safe-bg); border-color: color-mix(in srgb, var(--safe) 30%, transparent); }
+  .half.bad { background: var(--surface); }
+  .half-label { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; margin: 0 0 8px; }
+  .half.ok .half-label { color: var(--safe); }
+  .half.bad .half-label { color: var(--danger); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .half.ok .dot { background: var(--safe); }
+  .half.bad .dot { background: var(--danger); }
+  .half p { margin: 0; font-size: 15px; color: var(--ink); }
+  .half p .em { color: var(--muted); }
+
+  /* ---- Holes list ---- */
+  .holes { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-direction: column; gap: 12px; }
+  .holes li {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px 18px 16px 16px; display: grid; grid-template-columns: auto 1fr; gap: 14px;
+    box-shadow: var(--shadow);
+  }
+  .marker {
+    font-size: 15px; font-weight: 800; color: var(--danger);
+    background: var(--danger-bg); border-radius: 7px;
+    width: 30px; height: 30px; display: grid; place-items: center; flex: none;
+  }
+  .holes h3 { margin: 0 0 4px; font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; }
+  .holes p { margin: 0; font-size: 14.5px; color: var(--muted); }
+  .holes strong { color: var(--ink); font-weight: 700; }
+
+  /* ---- Precedent cards ---- */
+  .cases { display: grid; gap: 14px; }
+  @media (min-width: 620px) { .cases { grid-template-columns: 1fr 1fr; } }
+  .case {
+    border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px;
+    background: var(--surface); box-shadow: var(--shadow); display: flex; flex-direction: column;
+  }
+  .case .tag {
+    align-self: flex-start; font-size: 11px; font-weight: 800; letter-spacing: .06em;
+    text-transform: uppercase; padding: 3px 9px; border-radius: 999px; margin: 0 0 12px;
+  }
+  .case.acq .tag { color: var(--safe); background: var(--safe-bg); }
+  .case.liable .tag { color: var(--danger); background: var(--danger-bg); }
+  .case h3 { margin: 0 0 6px; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+  .case .verdict-line { font-size: 14px; font-weight: 700; margin: 0 0 8px; }
+  .case.acq .verdict-line { color: var(--safe); }
+  .case.liable .verdict-line { color: var(--danger); }
+  .case p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.6; }
+  .case .lesson { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line-strong); font-size: 13.5px; color: var(--ink); }
+  .case .lesson b { color: var(--accent); }
+
+  /* ---- Table ---- */
+  .table-scroll { overflow-x: auto; border-radius: 10px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: 14.5px; min-width: 320px; }
+  thead th {
+    text-align: left; font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--faint); font-weight: 700; padding: 13px 18px; background: var(--surface-2);
+    border-bottom: 1px solid var(--line);
+  }
+  tbody td { padding: 15px 18px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  td.scenario { font-weight: 600; color: var(--ink); width: 46%; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13.5px; }
+  .pill.g { color: var(--safe); }
+  .pill.r { color: var(--danger); }
+  .verdict-note { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+  /* ---- Pull question ---- */
+  .pull {
+    background: var(--accent); color: #fff; border-radius: 12px;
+    padding: 26px 28px; margin: 0; box-shadow: var(--shadow);
+  }
+  :root[data-theme="dark"] .pull, :root:not([data-theme]) .pull { }
+  @media (prefers-color-scheme: dark) { .pull { color: #0C1218; } }
+  :root[data-theme="dark"] .pull { color: #0C1218; }
+  :root[data-theme="light"] .pull { color: #fff; }
+  .pull .k { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .7; font-weight: 700; margin: 0 0 10px; }
+  .pull p { margin: 0; font-size: 18px; line-height: 1.55; font-weight: 600; text-wrap: pretty; }
+
+  /* ---- Recommend path ---- */
+  .path { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; box-shadow: var(--shadow); }
+  .path .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; margin: 0 0 16px; }
+  .step { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; font-size: 13.5px; font-weight: 600; }
+  .step.hand { color: var(--muted); }
+  .step.auto { color: var(--safe); border-color: color-mix(in srgb, var(--safe) 34%, transparent); background: var(--safe-bg); }
+  .arrow { color: var(--faint); font-weight: 700; }
+  .path ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .path li { font-size: 14px; color: var(--muted); padding-left: 18px; position: relative; }
+  .path li::before { content: "—"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+  .path li b { color: var(--ink); font-weight: 700; }
+
+  /* ---- Sources ---- */
+  .sources { margin-top: 46px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .sources h4 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); margin: 0 0 12px; font-weight: 700; }
+  .sources ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+  .sources a { color: var(--accent); text-decoration: none; font-size: 13.5px; border-bottom: 1px solid transparent; }
+  .sources a:hover, .sources a:focus-visible { border-bottom-color: var(--accent); }
+  .sources li span { color: var(--faint); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+  .foot { margin-top: 34px; font-size: 12px; color: var(--faint); }
+
+  /* ---- Mobile tuning ---- */
+  @media (max-width: 500px) {
+    .wrap { padding-left: 16px; padding-right: 16px; }
+    .verdict { padding: 18px 18px; }
+    .verdict p { font-size: 16px; }
+    .half { padding: 16px 16px; }
+    .holes li { padding: 14px 14px; gap: 12px; }
+    .marker { width: 27px; height: 27px; font-size: 14px; }
+    .case { padding: 16px 16px; }
+    thead th { padding: 11px 13px; }
+    tbody td { padding: 13px 13px; }
+    td.scenario { width: 44%; }
+    .pull { padding: 22px 20px; }
+    .pull p { font-size: 16.5px; }
+    .pull p br { display: none; }
+    .path { padding: 18px 16px; }
+    .sec-head { gap: 10px; }
+    h2 { font-size: 18px; }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">합법성 판단 메모 · 부동산 데이터</p>
+    <h1>비공개 매물 실주소 파악, 어디까지 해도 되나</h1>
+    <p class="sub">네이버부동산 등에서 비공개·일부공개 매물의 실입지를 파악하는 작업의 자동화 범위 · 그리고 “누가 문제 삼아야 문제가 된다”는 논리에 대한 냉정한 검증.</p>
+  </header>
+
+  <div class="verdict">
+    <p class="k">한 줄 결론</p>
+    <p>“사람 속도로 소량 조회”는 안전. “봇 탐지 <strong>우회</strong>로 대량 수집”은 한국 판례상 실제 배상·형사 리스크. 목적 자체는 <strong>공식 공개데이터 교차대조</strong>로 우회 없이, 더 정확하게, 합법적으로 자동화된다.</p>
+  </div>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2>“누가 문제 삼아야 문제가 된다” — 이 논리 검증</h2>
+    </div>
+
+    <div class="half ok">
+      <p class="half-label"><span class="dot"></span>맞는 절반</p>
+      <p>집행은 원래 <strong>반응적</strong>이다. 진짜 소량·비공개·개인용이면 네이버가 인지할 확률도, 개인을 제소할 확률도 현실적으로 거의 0. <span class="em">이건 순진한 게 아니라 정확한 현실 인식.</span></p>
+    </div>
+
+    <div class="half bad">
+      <p class="half-label"><span class="dot"></span>틀린 절반 — 이 케이스에만 있는 세 개의 구멍</p>
+      <ul class="holes">
+        <li>
+          <span class="marker">①</span>
+          <div>
+            <h3>“누가”가 이미 특정돼 있고, 이미 이겨봤다</h3>
+            <p>그 “누가”가 가상이 아니다. 네이버는 <strong>바로 이 부동산 매물 영역에서 이미 제소해 8,000만원을 받아냈다.</strong> 법무팀·판례·트랙레코드가 확실한 상대의 레이더를 피하는 데 거는 베팅이다.</p>
+          </div>
+        </li>
+        <li>
+          <span class="marker">②</span>
+          <div>
+            <h3>이 리스크는 성공할수록 스스로 무장된다</h3>
+            <p>이 논리는 <strong>내가 안 보일 때만</strong> 유효하다. 제품의 목적은 보이게 되는 것 → 잘 될수록 소송할 가치가 있는 대상이 된다. <strong>성공하는 순간 자기 발등을 찍는</strong> 지반이다.</p>
+          </div>
+        </li>
+        <li>
+          <span class="marker">③</span>
+          <div>
+            <h3>민사만이 아니다 — 우회가 붙으면 형사</h3>
+            <p>보호조치를 <strong>우회</strong>하는 순간 정보통신망법 침해(형사)로 성격이 바뀐다. 형사는 피해자 제소가 아니라 <strong>검찰 인지</strong>로 움직인다. “누가 문제 삼아야” 논리 자체가 작동하지 않는다.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="half bad" style="margin-top:16px;">
+      <p class="half-label"><span class="dot"></span>덧붙임 — “엄청 파보는 편”의 양날</p>
+      <p>위험을 인지·문서화한 상태 + 우회 의도 = “몰랐다” 방어가 사라져 <strong>법적으로 더 나쁜 포지션.</strong> 정교함이 유리하게만 작동하지 않는다.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2>한국 판례 — 감이 아니라 실제 판결</h2>
+    </div>
+    <div class="cases">
+      <div class="case acq">
+        <span class="tag">형사 · 무죄 확정</span>
+        <h3>여기어때 vs 야놀자</h3>
+        <p class="verdict-line">1,594만 회 크롤링 → 무죄</p>
+        <p>“일반 이용자도 앱으로 서버에 자유롭게 접근 가능했고, 접근을 막는 <b style="color:inherit">보호조치가 없었다</b>”는 이유.</p>
+        <p class="lesson"><b>교훈:</b> 보호장치가 없으면 크롤링 자체가 곧바로 범죄는 아니다.</p>
+      </div>
+      <div class="case liable">
+        <span class="tag">민사 · 네이버 승소</span>
+        <h3>네이버부동산 vs 다윈중개</h3>
+        <p class="verdict-line">매물 크롤링·재게시 → 8,000만원 배상</p>
+        <p>허위매물 필터링 등 편집·가공에 상당 투자 → <b style="color:inherit">DB제작자 권리 침해</b> 인정. 2026년에도 재확인 추세.</p>
+        <p class="lesson"><b>교훈:</b> 겨냥한 바로 그 상대가, 이 도메인에서 이미 이겨봤다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2>리스크는 이분법이 아니라 스펙트럼</h2>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>사용 방식</th><th>리스크</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="scenario">사람 속도로 몇십 건 조회</td>
+            <td><span class="pill g">● 사실상 문제없음</span></td>
+          </tr>
+          <tr>
+            <td class="scenario">무작위 대기·프록시로 봇 탐지 <strong>우회</strong></td>
+            <td><span class="pill r">● 위법 지대</span><div class="verdict-note">“보호조치 없음” 방어가 무너지고, 우회 행위 자체가 침입·업무방해 근거</div></td>
+          </tr>
+          <tr>
+            <td class="scenario">대량 복제·재게시</td>
+            <td><span class="pill r">● 민사배상</span><div class="verdict-note">DB제작자 권리 침해 — 네이버는 이미 이겨본 경험 있음</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:16px;" class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>“누가 문제 삼아야” 논리는…</th><th>결과</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="scenario">개인 · 내부 · 소량 · 비공개 사용</td>
+            <td><span class="pill g">● 거의 성립 — 실무상 괜찮음</span></td>
+          </tr>
+          <tr>
+            <td class="scenario">남이 쓰는 서비스 · 스케일 · 수익화 · 투자유치</td>
+            <td><span class="pill r">● 붕괴</span><div class="verdict-note">실사·경쟁사·플랫폼 전부가 “누가”가 됨</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="pull">
+      <p class="k">되던져야 할 진짜 질문</p>
+      <p>“이거 문제 돼요?”가 아니라 — <br>“이미 소송해서 이긴 그 특정 상대가, 어느 규모·가시성에서 나를 손댈 가치가 있다고 볼까? 그리고 내가 만들려는 게 애초에 그 선을 넘게 돼 있는 물건인가?”</p>
+    </div>
+  </section>
+
+  <section style="margin-top:42px;">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2>권장 경로 — 목적은 우회 없이 더 잘 풀린다</h2>
+    </div>
+    <div class="path">
+      <div class="flow">
+        <span class="step hand">매물 페이지: 사람이 브라우저로 단서 확보</span>
+        <span class="arrow">→</span>
+        <span class="step auto">공식 공개데이터와 교차대조 (자동화 OK)</span>
+        <span class="arrow">→</span>
+        <span class="step">실주소 추론</span>
+      </div>
+      <ul>
+        <li><b>국토부 실거래가 공개시스템</b> — 동·번지 단위, 공공데이터포털 정식 API·합법·대량 가능</li>
+        <li><b>건축물대장 / 토지대장</b> — 정부24 · 세움터</li>
+        <li><b>등기부등본</b> — 인터넷등기소 (소유·근저당)</li>
+        <li><b>토지이음</b> — 용도지역 · 규제</li>
+        <li><b>카카오맵 / 로드뷰</b> — 사진의 조망·층·랜드마크 대조로 동·호 특정</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="sources">
+    <h4>출처</h4>
+    <ul>
+      <li><a href="https://zdnet.co.kr/view/?no=20220512180515">대법원, 야놀자 정보 크롤링 여기어때 창업주 무죄</a> <span>· ZDNet</span></li>
+      <li><a href="https://magazine.hankyung.com/business/article/202205249081b">야놀자 서버 1594만 회 접근 여기어때 무죄 이유</a> <span>· 한국경제</span></li>
+      <li><a href="https://www.legaltimes.co.kr/news/articleView.html?idxno=94027">네이버페이 부동산 매물 크롤링한 다윈중개, 8천만원 배상</a> <span>· 리걸타임즈</span></li>
+      <li><a href="https://www.etnews.com/20241007000224">부동산 매물 크롤링 공방, 네이버가 이겼다</a> <span>· 전자신문</span></li>
+      <li><a href="https://v.daum.net/v/20260104170703896">법원 ‘네이버 DB저작권’ 재차 인정</a> <span>· 다음(2026)</span></li>
+    </ul>
+    <p class="foot">본 메모는 판례 기반의 실무 참고용이며, 구체적 사안의 법적 자문을 대체하지 않습니다.</p>
+  </div>
+</div>
